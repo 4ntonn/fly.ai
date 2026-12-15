@@ -135,7 +135,7 @@ function card(key, mine, claimed, total) {
 
 const NAMES = Object.fromEntries(Object.entries(IDS).map(([k, id]) => [id, k]));
 function row(r, me, apart) {
-  const name = r.nickname || `${r.wallet.slice(0, 6)}…${r.wallet.slice(-4)}`;
+  const name = r.nickname || (r.wallet && r.wallet.length > 13 ? `${r.wallet.slice(0, 6)}…${r.wallet.slice(-4)}` : r.wallet || "—");
   return el("li", { class: `badges-row${me ? " me" : ""}${apart ? " apart" : ""}` },
     el("span", { class: "badges-rank" }, `#${r.rank}`),
     el("a", { class: "badges-who", title: r.wallet, href: "#", "data-fly-profile": r.wallet }, name),   // nav.js opens the profile card
