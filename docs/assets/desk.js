@@ -1066,7 +1066,7 @@
     if (since) since.textContent = sc && sc.since ? potSay("scoreSince", { date: new Date(sc.since).toLocaleDateString(lang(), { day: "numeric", month: "short" }) }) : "";
   }
   const potPrice = (n) => (n == null ? "—" : n >= 1 ? usd(n) : "$" + Number(n).toPrecision(3));
-  const potPct = (x) => (x > 0 ? "+" : "") + nf(2).format(x) + "%";
+  const potPct = (x) => (x > 0 ? "+" : "") + nf(2).format(x !== 0 && Math.abs(x) < 0.01 ? Math.sign(x) * 0.01 : x) + "%";
   function potChart(curve) {
     const pts = (curve || []).filter((p) => p && p.value > 0);
     if (pts.length < 2) return "";
