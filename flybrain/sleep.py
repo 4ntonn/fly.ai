@@ -111,6 +111,11 @@ class LightGBMLearner:
 
 # ---- long-term memory -------------------------------------------------------------------------
 
+def _contexts(context, n):
+    ctx = np.asarray([context] * n if np.ndim(context) == 0 else context, dtype=object)
+    return np.array([None if isinstance(c, float) and np.isnan(c) else c for c in ctx], dtype=object)
+
+
 class Memory:
     """Per-context reservoir samples of past rows (at most `cap` each, uniform over everything ever seen in that
     context), plus a held-out share per context that is only ever used to check for forgetting."""
@@ -148,7 +153,7 @@ class Memory:
         # labels: np.asarray("summer", dtype=object) is 0-d, iterating it yields
         # its characters, no row matches any of them, and every row was silently
         # dropped -- the memory stayed empty and rehearsal/gate saw no past.
-        contexts = np.asarray([contexts] * len(X) if np.ndim(contexts) == 0 else contexts, dtype=object)
+        contexts = _contexts(contexts, len(X))
         held = (self.rng.random(len(X)) < self.hold_out) if held is None else np.asarray(held, dtype=bool)
         for ctx in dict.fromkeys(contexts.tolist()):
             m = contexts == ctx
@@ -262,7 +267,7 @@ class Sleeper:
     def wake(self, X, y, context="all") -> None:
         """Keep the day's examples for tonight. context: one label for all rows, or one per row."""
         X, y = np.asarray(X, float), np.asarray(y, float)
-        ctx = np.asarray([context] * len(X) if np.ndim(context) == 0 else context, dtype=object)
+        ctx = _contexts(context, len(X))
         self._buf.append((X, y, ctx))
 
     # -- use
@@ -284,7 +289,7 @@ class Sleeper:
             return self.learner.predict(chain, X[None])[0]
         if not self.experts or context is None or len(X) == 0:
             return self.learner.predict(self.chains["all"], X)
-        ctx = np.asarray([context] * len(X) if np.ndim(context) == 0 else context, dtype=object)
+        ctx = _contexts(context, len(X))
         out = None
         for c in dict.fromkeys(ctx.tolist()):
             m = ctx == c
